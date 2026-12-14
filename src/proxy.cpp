@@ -47,7 +47,7 @@ BOOL CALLBACK InitializeLog(PINIT_ONCE, PVOID, PVOID *) {
     return TRUE;
 }
 
-BOOL CALLBACK InitializePatch(PINIT_ONCE, PVOID, PVOID *) {
+BOOL CALLBACK InitializePatch(PINIT_ONCE, PVOID parameter, PVOID *) {
     constexpr const wchar_t *names[] = {L"igd10iumd64.dll", L"igd10umt64xe.dll"};
     for (const auto name : names) {
         HMODULE module = GetModuleHandleW(name);
@@ -64,6 +64,7 @@ BOOL CALLBACK InitializePatch(PINIT_ONCE, PVOID, PVOID *) {
     } catch (...) {
     }
     FFXIVIntelDX11Fix::LogMessage("Intel RT cache flush + Pixel Scoreboard patch: status=%lu", result);
+    *static_cast<DWORD *>(parameter) = result;
     return result == ERROR_MOD_NOT_FOUND ? FALSE : TRUE;
 }
 
@@ -81,7 +82,13 @@ void ObserveSuccessfulCreation(ID3D11Device *device) {
             }
         }
     }
-    InitOnceExecuteOnce(&G_PATCH_ONCE, InitializePatch, nullptr, nullptr);
+    DWORD patchStatus = ERROR_SUCCESS;
+    if (InitOnceExecuteOnce(&G_PATCH_ONCE, InitializePatch, &patchStatus, nullptr) && patchStatus != ERROR_SUCCESS) {
+        wchar_t message[256] = {};
+        swprintf_s(message, L"The Intel DX11 fix could not be applied (error %lu).\n\nSee ffxiv-intel-dx11-fix.log for details.",
+                   patchStatus);
+        MessageBoxW(nullptr, message, L"FFXIV Intel DX11 Fix", MB_OK | MB_ICONWARNING | MB_TASKMODAL);
+    }
     SetLastError(savedError);
 }
 

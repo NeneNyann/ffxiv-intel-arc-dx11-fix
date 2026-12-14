@@ -35,7 +35,7 @@ To uninstall, remove `winhttp.dll`.
 
 - Intel Arc A series (Alchemist / DG2).
 - Intel Arc B series (Battlemage / BMG).
-- Driver: 32.0.101.9034, 32.0.101.9150, 32.0.101.9175.
+- Driver: 32.0.101.9034, 32.0.101.9150, 32.0.101.9175, 32.0.101.9261.
 
 Tested only on Intel Arc B580.
 

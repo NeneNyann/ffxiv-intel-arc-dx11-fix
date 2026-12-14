@@ -65,7 +65,7 @@ target_compile_options(winhttp PRIVATE
    $<$<CONFIG:Release>:/experimental:deterministic>
    $<$<CONFIG:Release>:/pathmap:${CMAKE_CURRENT_SOURCE_DIR}=.>
 )
-target_link_libraries(winhttp PRIVATE Kernel32)
+target_link_libraries(winhttp PRIVATE Kernel32 User32 Version)
 target_link_options(winhttp PRIVATE
    /INCREMENTAL:NO /OPT:REF /OPT:ICF
    $<$<CONFIG:Release>:/Brepro>
